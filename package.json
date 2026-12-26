@@ -1,0 +1,9 @@
+{
+  "name": "margin-map",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "test": "node --test"
+  }
+}

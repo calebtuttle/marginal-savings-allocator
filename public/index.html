@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#162C4E" />
+    <meta
+      name="description"
+      content="Decide how to divide your next dollar of savings between emergency cash, investments and mortgage payments."
+    />
+    <title>Marginal Savings Allocator</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/dayfox.css" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell row">
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="currentColor" />
+            <path
+              d="M7 22l7-8 4 4 7-9m-7 0h7v7"
+              fill="none"
+              stroke="white"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+          Marginal Savings Allocator
+        </div>
+        <span class="privacy"
+          ><svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <rect x="5" y="10" width="14" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" /></svg
+          ><span id="storage">Private to this browser</span></span
+        >
+      </div>
+    </header>
+    <main class="shell">
+      <noscript>Enable JavaScript to build your savings plan.</noscript>
+
+      <nav id="controls" hidden aria-label="Onboarding">
+        <button class="link" id="back">
+          <span aria-hidden="true">‹</span> Back
+        </button>
+        <div
+          id="steps"
+          role="progressbar"
+          aria-label="Setup progress"
+          aria-valuemin="1"
+        ></div>
+        <button class="link" id="cancel">Cancel</button>
+      </nav>
+
+      <section id="intro" class="step welcome" hidden>
+        <svg class="coin" aria-hidden="true" viewBox="0 0 200 164" fill="none">
+          <defs>
+            <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#72c7be" />
+              <stop offset=".3" stop-color="#265c70" />
+              <stop offset=".52" stop-color="#5fa9a9" />
+              <stop offset=".85" stop-color="#11344d" />
+              <stop offset="1" stop-color="#2e737e" />
+            </linearGradient>
+            <linearGradient id="face" x1=".2" y1="0" x2=".8" y2="1">
+              <stop stop-color="#a6e6d4" />
+              <stop offset=".44" stop-color="#388d90" />
+              <stop offset="1" stop-color="#174061" />
+            </linearGradient>
+            <radialGradient id="shade">
+              <stop stop-color="#193d54" stop-opacity=".19" />
+              <stop offset="1" stop-color="#193d54" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="100" cy="151" rx="70" ry="9" fill="url(#shade)" />
+          <g transform="rotate(16 100 76)">
+            <ellipse cx="106" cy="76" rx="54" ry="64" fill="url(#rim)" />
+            <ellipse
+              cx="96"
+              cy="76"
+              rx="54"
+              ry="64"
+              fill="url(#face)"
+              stroke="#c6eee3"
+              stroke-width="1.4"
+            />
+            <ellipse
+              cx="96"
+              cy="76"
+              rx="47"
+              ry="56"
+              stroke="#e6fff2"
+              stroke-opacity=".5"
+              stroke-width="2"
+            />
+            <path
+              d="M111 57c-6-9-30-8-30 5 0 17 31 9 31 26 0 14-23 17-33 6m17-51v66"
+              stroke="#f2fff7"
+              stroke-linecap="round"
+              stroke-width="7"
+            />
+          </g>
+          <path
+            d="M166 8Q167 24 180 25Q167 26 166 42Q165 26 152 25Q165 24 166 8"
+            fill="#4c9e9a"
+          />
+          <path
+            d="M29 88Q30 99 39 100Q30 101 29 112Q28 101 19 100Q28 99 29 88"
+            fill="#80bdb4"
+          />
+        </svg>
+        <h1 tabindex="-1">
+          Where should your<br /><span>next dollar</span> go?
+        </h1>
+        <p>
+          Decide how much of this month’s savings to invest, keep in cash or put
+          toward a mortgage.
+        </p>
+        <div class="welcomeActions">
+          <button class="ds-btn ds-btn-primary advance">Get started</button>
+          <button type="button" class="link" id="trySample">
+            Preview with sample numbers
+          </button>
+        </div>
+      </section>
+
+      <form id="numbers" class="step" hidden>
+        <h1 tabindex="-1">How much can you save each month?</h1>
+        <p>
+          Use extra savings left after bills, high-interest debt (like credit
+          cards), and any employer retirement match. An estimate is fine.
+        </p>
+        <label class="savings"
+          ><span class="ds-sr-only">Monthly savings in dollars</span
+          ><span aria-hidden="true">$</span
+          ><input
+            id="monthly"
+            type="number"
+            inputmode="decimal"
+            required
+            min="0"
+            max="100000000000"
+            step="0.01"
+            placeholder="0"
+        /></label>
+        <button class="ds-btn ds-btn-primary advance">Continue</button>
+      </form>
+
+      <form id="portfolio" class="step" hidden>
+        <h1 tabindex="-1">What’s in your portfolio?</h1>
+        <p>
+          Enter your balances and choose a target mix. Just starting? Leave both
+          balances at $0.
+        </p>
+        <div class="panel">
+          <div class="assetRow labels" aria-hidden="true">
+            <span>Investment</span><span>Balance</span><span>Target</span>
+          </div>
+          <div id="assets"></div>
+          <div class="row add">
+            <div id="options"></div>
+            <b id="total" aria-live="polite"></b>
+          </div>
+
+          <details>
+            <summary>How do targets work?</summary>
+            <p>
+              Your target is the share of your investments you want in each
+              asset. Adjusting stocks or bonds changes the other. A new target
+              reduces both proportionally. Set a target to 0% to keep a holding
+              without adding to it.
+            </p>
+          </details>
+        </div>
+        <button class="ds-btn ds-btn-primary advance">Continue</button>
+      </form>
+
+      <form id="reserve" class="step" hidden>
+        <h1 tabindex="-1">Include an emergency fund?</h1>
+        <p>
+          We’ll set aside cash for unexpected expenses before allocating the
+          rest of your savings.
+        </p>
+        <button
+          type="button"
+          id="addReserve"
+          class="ds-btn ds-btn-primary"
+          aria-controls="reserveFields"
+          aria-expanded="false"
+        >
+          Add emergency fund
+        </button>
+        <div id="reserveFields" hidden>
+          <div class="panel">
+            <div id="budget" class="fields"></div>
+            <p class="note" id="cashGoal"></p>
+          </div>
+          <button class="ds-btn ds-btn-primary advance">Continue</button>
+        </div>
+        <button type="button" class="link" id="skipReserve">
+          Skip for now
+        </button>
+      </form>
+
+      <form id="mortgage" class="step" hidden>
+        <h1 tabindex="-1">Do you have a mortgage?</h1>
+        <p>
+          Paying down principal saves future interest. We’ll compare those
+          savings with what you might earn by investing.
+        </p>
+        <div class="panel">
+          <fieldset>
+            <legend class="ds-sr-only">Do you have a mortgage?</legend>
+            <label
+              ><input required type="radio" name="owns" value="yes" />Yes, I
+              have a mortgage</label
+            >
+            <label
+              ><input type="radio" name="owns" value="no" />No mortgage</label
+            >
+          </fieldset>
+          <div id="loan" hidden>
+            <div class="fields" id="terms"></div>
+            <p class="note" id="realRate"></p>
+            <details id="assumptions">
+              <summary>Adjust planning inflation</summary>
+              <p>
+                Expected inflation comes from the
+                <a
+                  href="https://fred.stlouisfed.org/series/EXPINF10YR"
+                  target="_blank"
+                  rel="noopener"
+                  >Cleveland Fed 10-year model ↗</a
+                >, which combines Treasury yields, inflation swaps, and surveys.
+                You can use your own estimate instead.
+              </p>
+              <div id="assumption"></div>
+              <button type="button" class="link" id="useExpectedInflation">
+                Use expected inflation
+              </button>
+            </details>
+            <p class="muted">
+              Home equity can be hard to access. Check for prepayment penalties
+              and ask your servicer to apply extra payments to principal.
+              <a
+                href="https://www.consumerfinance.gov/ask-cfpb/how-does-paying-down-a-mortgage-work-en-1943/"
+                target="_blank"
+                rel="noopener"
+                >How principal works ↗</a
+              >
+            </p>
+          </div>
+        </div>
+
+        <button class="ds-btn ds-btn-primary advance">See my plan</button>
+      </form>
+      <section id="results" class="narrow" hidden>
+        <div id="sampleBanner" class="sampleBanner" hidden>
+          <div class="sampleHeader">
+            <strong>Viewing a sample plan</strong>
+            <button type="button" class="ds-btn ds-btn-primary" id="startOwn">
+              Enter my own numbers
+            </button>
+          </div>
+          <div class="sampleSwitch" role="group" aria-label="Sample scenarios">
+            <button
+              type="button"
+              class="sampleTab"
+              data-sample="homeowner"
+              aria-pressed="true"
+            >
+              Homeowner · 6.5% mortgage
+            </button>
+            <button
+              type="button"
+              class="sampleTab"
+              data-sample="renter"
+              aria-pressed="false"
+            >
+              Renter · Rebalancing
+            </button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="eyebrow" id="month"></span
+          ><button class="link" id="edit">Edit my numbers</button>
+        </div>
+        <h1 tabindex="-1">Your savings plan</h1>
+        <p id="migration" class="note" hidden>
+          We brought over your balances. The new plan starts with a 60/40 stock
+          and bond target. Review your targets before using it.
+        </p>
+        <div id="plan">
+          <div class="panel allocation">
+            <div class="headline">
+              <label for="whatIfMonthly">Allocate this month</label>
+              <span class="inlineMoney"
+                ><span aria-hidden="true">$</span
+                ><input
+                  id="whatIfMonthly"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  max="100000000000"
+                  step="0.01"
+                  aria-label="Monthly savings to allocate"
+              /></span>
+            </div>
+            <div id="whatIfExtras" class="whatIfExtras" hidden>
+              <label id="whatIfTargetWrap" hidden
+                >Emergency target<span class="inlineUnit"
+                  ><span>$</span
+                  ><input
+                    id="whatIfTarget"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="100000000000"
+                    step="0.01"
+                /></span></label
+              >
+              <label id="whatIfRateWrap" hidden
+                >Mortgage rate<span class="inlineUnit"
+                  ><input
+                    id="whatIfRate"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="30"
+                    step="0.001"
+                  /><span>%</span></span
+                ></label
+              >
+            </div>
+            <div id="whatIfBar" class="whatIfBar" hidden>
+              <span id="whatIfStatus">Previewing what-if changes</span>
+              <div class="whatIfActions">
+                <button type="button" class="link" id="whatIfReset">
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  class="ds-btn ds-btn-primary"
+                  id="whatIfSave"
+                >
+                  Save changes
+                </button>
+              </div>
+            </div>
+            <div id="allocationBody" aria-live="polite"></div>
+          </div>
+          <div id="planWhy" aria-live="polite"></div>
+        </div>
+        <details>
+          <summary>How we calculated your plan</summary>
+          <div id="method"></div>
+        </details>
+        <details>
+          <summary>Your balances and targets</summary>
+          <div id="balances"></div>
+        </details>
+        <details id="marketDetails">
+          <summary>10-year projection and market readings</summary>
+          <div id="marketSlot">
+            <h2 id="resultsTitle"></h2>
+            <p id="resultsIntro"></p>
+            <div id="figure">
+              <div id="chart" class="panel"></div>
+              <details id="explanation">
+                <summary id="explanationTitle"></summary>
+                <div id="comparison"></div>
+              </details>
+            </div>
+            <h2>Today’s market</h2>
+            <div id="overview">
+              <div class="panel readings" id="readings"></div>
+              <p id="feed" role="status"></p>
+
+              <p id="inflation"></p>
+              <button id="refresh" class="link">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6" />
+                </svg>
+                Refresh
+              </button>
+              <details id="sources">
+                <summary>Learn about these numbers</summary>
+                <div id="sourceBody"></div>
+              </details>
+            </div>
+          </div>
+        </details>
+        <div class="row tools">
+          <button class="link" id="viewSamples">View sample plans</button>
+          <button class="link" id="exitSample" hidden>Back to welcome</button>
+          <button class="link" id="reset">Start over</button>
+        </div>
+      </section>
+      <section id="calculator" class="calc" hidden>
+        <h1 class="ds-sr-only" tabindex="-1">Savings calculator</h1>
+        <div class="calcGrid">
+          <form id="calcForm" class="panel" novalidate>
+            <label>Savings this month<span class="input prefix"><span>$</span><input class="ds-input" id="calcMonthly" type="number" inputmode="decimal" min="0" max="100000000000" step="any" placeholder="0" /></span></label>
+            <h2>Emergency fund</h2>
+            <div class="calcFields">
+              <label>Balance<span class="input prefix"><span>$</span><input class="ds-input" id="calcCash" type="number" inputmode="decimal" min="0" max="100000000000" step="any" placeholder="0" /></span></label>
+              <label>Target<span class="input prefix"><span>$</span><input class="ds-input" id="calcCashTarget" type="number" inputmode="decimal" min="0" max="100000000000" step="any" placeholder="0" /></span></label>
+            </div>
+            <h2>Portfolio</h2>
+            <div class="calcAsset labels" aria-hidden="true">
+              <span>Asset</span><span>Balance</span><span>Now</span
+              ><span>Min</span><span>Max</span>
+            </div>
+            <div id="calcAssets"></div>
+            <div class="row calcAddRow">
+              <div id="calcAdd"></div>
+              <b id="calcTotal"></b>
+            </div>
+            <h2>Mortgage</h2>
+            <div class="calcFields three">
+              <label>Principal<span class="input prefix"><span>$</span><input class="ds-input" id="calcPrincipal" type="number" inputmode="decimal" min="0" max="100000000000" step="any" placeholder="0" /></span></label>
+              <label>Rate<span class="input"><span>%</span><input class="ds-input" id="calcRate" type="number" inputmode="decimal" min="0" max="30" step="any" placeholder="0" /></span></label>
+              <label>Inflation<span class="input"><span>%</span><input class="ds-input" id="calcInflation" type="number" inputmode="decimal" min="-5" max="30" step="any" placeholder="0" /></span></label>
+            </div>
+            <div id="calcManual" hidden>
+              <h2>Real returns</h2>
+              <div class="calcFields">
+                <label>Stocks<span class="input"><span>%</span><input class="ds-input" id="calcStocks" type="number" inputmode="decimal" min="-10" max="25" step="any" placeholder="0" /></span></label>
+                <label>Bonds<span class="input"><span>%</span><input class="ds-input" id="calcBonds" type="number" inputmode="decimal" min="-10" max="25" step="any" placeholder="0" /></span></label>
+              </div>
+            </div>
+          </form>
+          <div class="calcSide">
+            <div class="panel">
+              <h2>Allocation</h2>
+              <p id="calcError" class="error" role="alert" hidden></p>
+              <div id="calcOutput" aria-live="polite"></div>
+            </div>
+            <div class="panel">
+              <div class="calcInfo">
+                <h2>Expected returns</h2>
+                <button
+                  type="button"
+                  aria-label="About expected returns"
+                  aria-describedby="calcReturnsInfo"
+                >
+                  i
+                </button>
+                <span id="calcReturnsInfo" role="tooltip"
+                  >Estimated 10-year returns based on historical data, per year
+                  after inflation.</span
+                >
+              </div>
+              <dl id="calcReturns" class="calcList"></dl>
+            </div>
+            <div class="panel">
+              <div class="calcInfo">
+                <h2>Market rates</h2>
+                <button
+                  type="button"
+                  aria-label="About market rates"
+                  aria-describedby="calcRatesInfo"
+                >
+                  i
+                </button>
+                <span id="calcRatesInfo" role="tooltip"
+                  >Average yearly inflation expected over the next 10 years,
+                  estimated by the Cleveland Fed.</span
+                >
+                <button type="button" class="link" id="calcRefresh">
+                  Refresh
+                </button>
+              </div>
+              <dl id="calcReadings" class="calcList"></dl>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="shell">
+      For planning purposes only. Estimates exclude taxes and fees. Your
+      financial inputs stay in this browser.
+      <button type="button" class="link" id="modeToggle" hidden></button>
+    </footer>
+  </body>
+</html>
